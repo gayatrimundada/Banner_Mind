@@ -1,0 +1,283 @@
+/* Main scroll section - vertical scrolling */
+.poster-scroll-section {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  height: 100vh;
+  overflow-y: auto; /* Vertical scroll */
+  overflow-x: hidden; /* No horizontal scroll */
+  background: var(--dark-bg); /* Match website theme */
+  margin: 0 !important;
+  padding: 0 !important;
+  box-sizing: border-box;
+  scroll-snap-type: y mandatory; /* Snap to each slide */
+  -webkit-overflow-scrolling: touch; /* Smooth scrolling on iOS */
+}
+
+/* Horizontal line at the bottom - match theme */
+.poster-scroll-section::after {
+  content: '';
+  position: absolute;
+  bottom: 8%;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--primary-color); /* Match website theme */
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* Remove extra spacing */
+#see-our-work.poster-scroll-section {
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+/* Inner container - vertical slider wrapper */
+.poster-scroll-inner {
+  position: relative;
+  width: 100%;
+  height: auto; /* Height based on content (number of slides) */
+  overflow: visible; /* Allow content to be visible */
+}
+
+/* Vector guy INSIDE the poster - positioned in empty area */
+.poster-person {
+  position: absolute;
+  bottom: 0; /* Feet on bottom of poster */
+  right: 18px; /* Keep him in the same corner - INSIDE the poster */
+  width: 51%; /* 50% BIGGER (34% * 1.5 = 51%) */
+  max-width: 240px; /* Increased max-width for larger size */
+  height: auto;
+  pointer-events: none;
+  z-index: 10; /* Above poster background - looks pasted on top */
+  transform-origin: bottom center;
+  object-fit: contain;
+  /* Performance optimizations */
+  backface-visibility: hidden;
+  /* Soft glow/shadow effect */
+  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.35));
+  /* Animation will be triggered by GSAP ScrollTrigger, not auto-play */
+  /* Initial state - will be animated by GSAP */
+  display: block !important; /* Ensure element is always rendered */
+  visibility: visible !important; /* Ensure element is visible in DOM */
+}
+
+/* Attractive pop effect: zoom out then zoom in with bounce */
+@keyframes posterCharPopZoom {
+  0% {
+    transform: scale(0.6) translateY(40px);
+    opacity: 0;
+  }
+  25% {
+    transform: scale(0.7) translateY(30px); /* Continue zooming out */
+    opacity: 0.5;
+  }
+  40% {
+    transform: scale(0.65) translateY(20px); /* Zoom OUT more (minimum size) */
+    opacity: 0.7;
+  }
+  65% {
+    transform: scale(1.15) translateY(-5px); /* Zoom IN with overshoot (pop effect) */
+    opacity: 1;
+  }
+  85% {
+    transform: scale(0.98) translateY(0); /* Slight bounce back */
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.0) translateY(0); /* Settle to normal size */
+    opacity: 1;
+  }
+}
+
+/* Vertical poster track - full-screen vertical slider */
+.poster-track {
+  display: flex;
+  flex-direction: column; /* Vertical alignment */
+  width: 100%;
+  height: auto; /* Height based on number of slides */
+}
+
+/* Each poster slide - full screen section (100vh) */
+.poster-slide {
+  width: 100%;
+  height: 100vh; /* Full screen per poster */
+  flex-shrink: 0; /* Prevent shrinking */
+  display: flex;
+  align-items: center; /* Centers poster vertically */
+  justify-content: center; /* Centers poster horizontally */
+  padding: 2rem;
+  box-sizing: border-box;
+  position: relative;
+  scroll-snap-align: start; /* Snap to each slide */
+}
+
+/* Poster slide inner container - this is the poster-wrapper */
+.poster-slide-inner.poster-wrapper {
+  position: relative !important; /* CRITICAL: char aligns to this - absolute positioning relative to this */
+  width: 420px; /* Fixed width matching poster image */
+  max-width: 100%;
+  height: auto;
+  display: block;
+  padding: 0;
+  box-sizing: border-box;
+  overflow: hidden !important; /* CRITICAL: KEEP PERSON INSIDE POSTER - cannot escape to white area */
+  border-radius: 24px;
+  margin: 0 auto; /* Center the poster */
+  /* Ensure character stays inside boundaries */
+  contain: layout style paint;
+  /* Force containment */
+  isolation: isolate;
+}
+
+/* Poster background image (WITHOUT person) */
+.poster-image.poster-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain; /* Show full poster */
+  border-radius: 24px;
+  position: relative; /* Ensure it's in the stacking context */
+  z-index: 1; /* Below character but above background */
+  /* Performance optimizations */
+  will-change: transform;
+  transform: translateZ(0); /* Force GPU acceleration */
+  backface-visibility: hidden;
+}
+
+/* Person image inside each poster (printed in design) - FAINT PLACEHOLDER/GHOST */
+/* Removed placeholder character - poster images should not have person in them */
+
+/* Poster content area */
+.poster-slide-content {
+  flex: 1;
+  max-width: 800px;
+  padding-left: 4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  z-index: 2;
+  position: relative;
+  align-items: flex-start;
+}
+
+.step-icon {
+  font-size: 4rem;
+  margin-bottom: 0.5rem;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.2));
+}
+
+.poster-badge {
+  display: inline-block;
+  padding: 0.5rem 1.5rem;
+  background: rgba(255, 255, 255, 0.15);
+  color: rgba(255, 255, 255, 0.95);
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  width: fit-content;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.poster-slide-title {
+  font-size: 4.5rem;
+  font-weight: 900;
+  color: #ffffff;
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+  line-height: 1.2;
+  letter-spacing: -0.5px;
+  text-align: left;
+  max-width: 100%;
+  word-wrap: break-word;
+}
+
+.poster-slide-description {
+  font-size: 1.3rem;
+  color: rgba(255, 255, 255, 0.95);
+  margin: 0;
+  line-height: 1.7;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+  font-weight: 400;
+  max-width: 600px;
+}
+
+.poster-slide-category {
+  display: inline-block;
+  padding: 0.6rem 2rem;
+  background: rgba(255, 255, 255, 0.2);
+  color: rgba(255, 255, 255, 0.95);
+  border-radius: 25px;
+  font-size: 1rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  width: fit-content;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+/* Removed decorative elements for cleaner step-by-step design */
+
+/* Responsive design */
+@media (max-width: 900px) {
+  /* Live character on mobile */
+  .live-character {
+    width: 150px;
+  }
+
+  /* Poster layout on mobile */
+  .poster-slide-inner {
+    flex-direction: column;
+    padding: 1rem;
+    justify-content: center;
+    gap: 2rem;
+    margin: 1rem;
+    width: calc(100% - 2rem);
+    height: calc(100% - 2rem);
+  }
+
+  .poster-image {
+    border-radius: 16px;
+  }
+
+  .poster-person-container {
+    width: 120px;
+    height: auto;
+    bottom: 5%;
+    right: 5%;
+  }
+
+  .person-in-poster {
+    width: 120px;
+    max-height: 180px;
+  }
+
+  .poster-slide-content {
+    padding-left: 0;
+    text-align: center;
+    align-items: center;
+  }
+
+  .step-icon {
+    font-size: 3rem;
+  }
+
+  .poster-slide-title {
+    font-size: 2.5rem;
+    text-align: center;
+  }
+
+  .poster-slide-description {
+    font-size: 1.1rem;
+    text-align: center;
+    max-width: 100%;
+  }
+}

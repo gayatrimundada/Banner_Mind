@@ -1,0 +1,64 @@
+import React from 'react';
+import Logo from './Logo';
+import './Footer.css';
+
+const Footer = () => {
+  return (
+    <footer className="footer">
+      <div className="footer-container">
+        <div className="footer-content">
+          <div className="footer-brand">
+            <Logo className="footer-logo" />
+            <p className="footer-description">
+              Create stunning banners with AI-powered tools. 
+              Transform your ideas into professional designs instantly.
+            </p>
+          </div>
+
+          <div className="footer-links">
+            <div className="footer-column">
+              <h4>Product</h4>
+              <ul>
+                <li><a href="#features">Features</a></li>
+                <li><a href="#download">Download</a></li>
+                <li><a href="#building">Roadmap</a></li>
+              </ul>
+            </div>
+
+            <div className="footer-column">
+              <h4>Company</h4>
+              <ul>
+                <li><a href="#about">About</a></li>
+                <li><a href="#blog">Blog</a></li>
+                <li><a href="#careers">Careers</a></li>
+                <li><a href="#contact">Contact</a></li>
+              </ul>
+            </div>
+
+            <div className="footer-column">
+              <h4>Resources</h4>
+              <ul>
+                <li><a href="#docs">Documentation</a></li>
+                <li><a href="#support">Support</a></li>
+                <li><a href="#privacy">Privacy</a></li>
+                <li><a href="#terms">Terms</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div className="footer-bottom">
+          <p>&copy; 2024 BannerMind. All rights reserved.</p>
+          <div className="footer-social">
+            <a href="#" aria-label="Twitter">Twitter</a>
+            <a href="#" aria-label="LinkedIn">LinkedIn</a>
+            <a href="#" aria-label="GitHub">GitHub</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+};
+
+export default Footer;
+
