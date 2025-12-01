@@ -1,17 +1,14 @@
-/* Main scroll section - vertical scrolling */
+/* Main scroll section - horizontal Swiper scrolling */
 .poster-scroll-section {
   position: relative;
   width: 100%;
   min-height: 100vh;
   height: 100vh;
-  overflow-y: auto; /* Vertical scroll */
-  overflow-x: hidden; /* No horizontal scroll */
+  overflow: hidden;
   background: var(--dark-bg); /* Match website theme */
   margin: 0 !important;
   padding: 0 !important;
   box-sizing: border-box;
-  scroll-snap-type: y mandatory; /* Snap to each slide */
-  -webkit-overflow-scrolling: touch; /* Smooth scrolling on iOS */
 }
 
 /* Horizontal line at the bottom - match theme */
@@ -33,12 +30,27 @@
   margin: 0 !important;
 }
 
-/* Inner container - vertical slider wrapper */
+/* Inner container - horizontal Swiper wrapper */
 .poster-scroll-inner {
   position: relative;
   width: 100%;
-  height: auto; /* Height based on content (number of slides) */
-  overflow: visible; /* Allow content to be visible */
+  height: 100vh;
+  overflow: visible;
+}
+
+/* Swiper container */
+.poster-swiper {
+  width: 100%;
+  height: 100%;
+  padding: 2rem 0 6rem;
+}
+
+.poster-swiper-slide {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 /* Vector guy INSIDE the poster - positioned in empty area */
@@ -91,26 +103,16 @@
   }
 }
 
-/* Vertical poster track - full-screen vertical slider */
-.poster-track {
-  display: flex;
-  flex-direction: column; /* Vertical alignment */
-  width: 100%;
-  height: auto; /* Height based on number of slides */
-}
-
-/* Each poster slide - full screen section (100vh) */
+/* Each poster slide - horizontal layout */
 .poster-slide {
   width: 100%;
-  height: 100vh; /* Full screen per poster */
-  flex-shrink: 0; /* Prevent shrinking */
+  height: 100%;
   display: flex;
-  align-items: center; /* Centers poster vertically */
-  justify-content: center; /* Centers poster horizontally */
+  align-items: center;
+  justify-content: center;
   padding: 2rem;
   box-sizing: border-box;
   position: relative;
-  scroll-snap-align: start; /* Snap to each slide */
 }
 
 /* Poster slide inner container - this is the poster-wrapper */
@@ -279,5 +281,90 @@
     font-size: 1.1rem;
     text-align: center;
     max-width: 100%;
+  }
+  
+  .poster-swiper {
+    padding: 1rem 0 4rem;
+  }
+  
+  .poster-swiper-slide {
+    padding: 1rem;
+  }
+}
+
+/* Swiper Navigation Buttons */
+.poster-swiper .swiper-button-next,
+.poster-swiper .swiper-button-prev {
+  color: var(--primary-color);
+  background: rgba(99, 102, 241, 0.1);
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  backdrop-filter: blur(10px);
+  transition: all 0.3s ease;
+  margin-top: 0;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.poster-swiper .swiper-button-next:hover,
+.poster-swiper .swiper-button-prev:hover {
+  background: rgba(99, 102, 241, 0.2);
+  transform: translateY(-50%) scale(1.1);
+}
+
+.poster-swiper .swiper-button-next::after,
+.poster-swiper .swiper-button-prev::after {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.poster-swiper .swiper-button-next {
+  right: 20px;
+}
+
+.poster-swiper .swiper-button-prev {
+  left: 20px;
+}
+
+/* Swiper Pagination */
+.poster-swiper .swiper-pagination {
+  bottom: 20px;
+}
+
+.poster-swiper .swiper-pagination-bullet {
+  background: var(--primary-color);
+  opacity: 0.3;
+  width: 12px;
+  height: 12px;
+  transition: all 0.3s ease;
+}
+
+.poster-swiper .swiper-pagination-bullet-active {
+  opacity: 1;
+  width: 24px;
+  border-radius: 6px;
+  background: var(--gradient-1);
+}
+
+/* Mobile Swiper Navigation */
+@media (max-width: 900px) {
+  .poster-swiper .swiper-button-next,
+  .poster-swiper .swiper-button-prev {
+    width: 40px;
+    height: 40px;
+  }
+  
+  .poster-swiper .swiper-button-next::after,
+  .poster-swiper .swiper-button-prev::after {
+    font-size: 16px;
+  }
+  
+  .poster-swiper .swiper-button-next {
+    right: 10px;
+  }
+  
+  .poster-swiper .swiper-button-prev {
+    left: 10px;
   }
 }

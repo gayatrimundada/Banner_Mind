@@ -37,7 +37,7 @@ const Download = () => {
             opacity: 1,
             scale: 1,
             y: 0,
-            duration: 0.6,
+            duration: 0.2,
             delay: index * 0.1,
             ease: 'back.out(1.7)',
             scrollTrigger: {

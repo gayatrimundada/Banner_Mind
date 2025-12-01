@@ -123,8 +123,9 @@ const Navbar = () => {
         </div>
 
         <button 
-          className="navbar-toggle"
+          className={`navbar-toggle ${isMobileMenuOpen ? 'active' : ''}`}
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+          aria-label="Toggle menu"
         >
           <span></span>
           <span></span>

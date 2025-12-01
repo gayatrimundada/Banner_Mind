@@ -26,44 +26,48 @@ const Hero = () => {
   const ctaRef = useRef(null);
 
   useEffect(() => {
+    const title = titleRef.current;
+    const subtitle = subtitleRef.current;
+    const cta = ctaRef.current;
+    
     // Set initial visible state first (fallback)
-    if (titleRef.current) {
-      gsap.set(titleRef.current, { opacity: 1, y: 0 });
+    if (title) {
+      gsap.set(title, { opacity: 1, y: 0 });
     }
-    if (subtitleRef.current) {
-      gsap.set(subtitleRef.current, { opacity: 1, y: 0 });
+    if (subtitle) {
+      gsap.set(subtitle, { opacity: 1, y: 0 });
     }
-    if (ctaRef.current) {
-      gsap.set(ctaRef.current, { opacity: 1, scale: 1 });
+    if (cta) {
+      gsap.set(cta, { opacity: 1, scale: 1 });
     }
 
     // Wait for refs to be ready
     const setupAnimation = () => {
-      if (!titleRef.current || !subtitleRef.current || !ctaRef.current) {
+      if (!title || !subtitle || !cta) {
         setTimeout(setupAnimation, 50);
         return;
       }
       
       // Set initial hidden state for animation
-      gsap.set(titleRef.current, { opacity: 0, y: 50 });
-      gsap.set(subtitleRef.current, { opacity: 0, y: 30 });
-      gsap.set(ctaRef.current, { opacity: 0, scale: 0.8 });
+      gsap.set(title, { opacity: 0, y: 50 });
+      gsap.set(subtitle, { opacity: 0, y: 30 });
+      gsap.set(cta, { opacity: 0, scale: 0.8 });
       
       const tl = gsap.timeline();
       
-      tl.to(titleRef.current, {
+      tl.to(title, {
         opacity: 1,
         y: 0,
         duration: 1,
         ease: 'power3.out'
       })
-      .to(subtitleRef.current, {
+      .to(subtitle, {
         opacity: 1,
         y: 0,
         duration: 0.8,
         ease: 'power3.out'
       }, '-=0.5')
-      .to(ctaRef.current, {
+      .to(cta, {
         opacity: 1,
         scale: 1,
         duration: 0.6,
@@ -76,22 +80,22 @@ const Hero = () => {
     
     // Fallback: make visible after 500ms if animation doesn't run
     const fallbackTimeout = setTimeout(() => {
-      if (titleRef.current) {
-        const opacity = gsap.getProperty(titleRef.current, 'opacity');
+      if (title) {
+        const opacity = gsap.getProperty(title, 'opacity');
         if (opacity === 0) {
-          gsap.to(titleRef.current, { opacity: 1, y: 0, duration: 0.5 });
+          gsap.to(title, { opacity: 1, y: 0, duration: 0.5 });
         }
       }
-      if (subtitleRef.current) {
-        const opacity = gsap.getProperty(subtitleRef.current, 'opacity');
+      if (subtitle) {
+        const opacity = gsap.getProperty(subtitle, 'opacity');
         if (opacity === 0) {
-          gsap.to(subtitleRef.current, { opacity: 1, y: 0, duration: 0.5 });
+          gsap.to(subtitle, { opacity: 1, y: 0, duration: 0.5 });
         }
       }
-      if (ctaRef.current) {
-        const opacity = gsap.getProperty(ctaRef.current, 'opacity');
+      if (cta) {
+        const opacity = gsap.getProperty(cta, 'opacity');
         if (opacity === 0) {
-          gsap.to(ctaRef.current, { opacity: 1, scale: 1, duration: 0.5 });
+          gsap.to(cta, { opacity: 1, scale: 1, duration: 0.5 });
         }
       }
     }, 500);
@@ -101,14 +105,14 @@ const Hero = () => {
       clearTimeout(fallbackTimeout);
       // Cleanup GSAP animations
       try {
-        if (titleRef.current) {
-          gsap.killTweensOf(titleRef.current);
+        if (title) {
+          gsap.killTweensOf(title);
         }
-        if (subtitleRef.current) {
-          gsap.killTweensOf(subtitleRef.current);
+        if (subtitle) {
+          gsap.killTweensOf(subtitle);
         }
-        if (ctaRef.current) {
-          gsap.killTweensOf(ctaRef.current);
+        if (cta) {
+          gsap.killTweensOf(cta);
         }
       } catch (e) {
         // Ignore cleanup errors

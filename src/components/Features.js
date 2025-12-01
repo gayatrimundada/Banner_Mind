@@ -10,27 +10,28 @@ const Features = () => {
   const featuresRef = useRef([]);
 
   useEffect(() => {
+    const features = featuresRef.current;
     const scrollTriggers = [];
     
-    featuresRef.current.forEach((feature, index) => {
+    features.forEach((feature, index) => {
       if (feature) {
         const tween = gsap.fromTo(
           feature,
           {
             opacity: 0,
-            y: 50,
-            scale: 0.9
+            y: 30,
+            scale: 0.95
           },
           {
             opacity: 1,
             y: 0,
             scale: 1,
-            duration: 0.8,
-            delay: index * 0.1,
-            ease: 'power3.out',
+            duration: 0.1,
+            delay: index * 0.02,
+            ease: 'power2.out',
             scrollTrigger: {
               trigger: feature,
-              start: 'top 80%',
+              start: 'top 85%',
               end: 'top 50%',
               toggleActions: 'play none none reverse'
             }
@@ -52,7 +53,7 @@ const Features = () => {
             trigger.kill();
           }
         });
-        featuresRef.current.forEach(feature => {
+        features.forEach(feature => {
           if (feature) {
             gsap.killTweensOf(feature);
           }

@@ -1,7 +1,11 @@
-import React, { useEffect, useRef, useLayoutEffect, useMemo } from 'react';
+import React, { useRef, useLayoutEffect, useMemo } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { POSTER_CONFIG } from './posterConfig';
+import { Swiper, SwiperSlide } from 'swiper/react';
+import { Navigation, Pagination, Autoplay } from 'swiper/modules';
+import 'swiper/css';
+import 'swiper/css/navigation';
+import 'swiper/css/pagination';
 import './PosterScrollSequence.css';
 
 // Import poster images
@@ -20,7 +24,6 @@ gsap.registerPlugin(ScrollTrigger);
 
 const PosterScrollSequence = () => {
   const sectionRef = useRef(null);
-  const trackRef = useRef(null);
   const posterRefs = useRef([]);
   const characterRefs = useRef([]);
   const scrollTriggers = useRef([]);
@@ -56,11 +59,15 @@ const PosterScrollSequence = () => {
 
   // Set up character pop-up animation INSIDE each poster
   useLayoutEffect(() => {
+    const characterRefsArray = characterRefs.current;
+    const scrollTriggersArray = scrollTriggers.current;
+    const animationTimelinesArray = animationTimelines.current;
+    
     // Kill all previous ScrollTriggers and timelines
-    scrollTriggers.current.forEach(st => {
+    scrollTriggersArray.forEach(st => {
       if (st) st.kill();
     });
-    animationTimelines.current.forEach(tl => {
+    animationTimelinesArray.forEach(tl => {
       if (tl) tl.kill();
     });
     scrollTriggers.current = [];
@@ -138,13 +145,17 @@ const PosterScrollSequence = () => {
           start: 'top 85%',
           end: 'bottom 15%',
           onEnter: () => {
-            console.log(`Poster ${index + 1} entered - triggering animation`);
+            if (process.env.NODE_ENV === 'development') {
+              console.log(`Poster ${index + 1} entered - triggering animation`);
+            }
             if (tl && typeof tl.restart === 'function') {
               tl.restart();
             }
           },
           onEnterBack: () => {
-            console.log(`Poster ${index + 1} entered back - triggering animation`);
+            if (process.env.NODE_ENV === 'development') {
+              console.log(`Poster ${index + 1} entered back - triggering animation`);
+            }
             if (tl && typeof tl.restart === 'function') {
               tl.restart();
             }
@@ -349,14 +360,14 @@ const PosterScrollSequence = () => {
       clearTimeout(t5);
       
       // Cleanup scroll handlers and observers
-      characterRefs.current.forEach(ref => {
+      characterRefsArray.forEach(ref => {
         if (ref && ref._cleanup) {
           ref._cleanup();
         }
       });
       
       // Kill ScrollTriggers
-      scrollTriggers.current.forEach(st => {
+      scrollTriggersArray.forEach(st => {
         if (st) st.kill();
       });
       scrollTriggers.current = [];
@@ -366,39 +377,68 @@ const PosterScrollSequence = () => {
   return (
     <section id="see-our-work" className="poster-scroll-section" ref={sectionRef} aria-label="See our work">
       <div className="poster-scroll-inner">
-        <div className="poster-track" ref={trackRef}>
+        <Swiper
+          modules={[Navigation, Pagination, Autoplay]}
+          grabCursor={true}
+          centeredSlides={true}
+          slidesPerView={1}
+          speed={1000}
+          navigation={true}
+          pagination={{ 
+            clickable: true,
+            dynamicBullets: true 
+          }}
+          autoplay={{
+            delay: 1500,
+            disableOnInteraction: false,
+          }}
+          loop={true}
+          spaceBetween={0}
+          className="poster-swiper"
+          onSlideChange={(swiper) => {
+            // Trigger character animation when slide changes
+            const currentIndex = swiper.realIndex;
+            const characterRef = characterRefs.current[currentIndex];
+            const timeline = animationTimelines.current[currentIndex];
+            
+            if (characterRef && timeline) {
+              timeline.restart();
+            }
+          }}
+        >
           {posters.map((poster, index) => (
-            <article
-              key={poster.id}
-              className="poster-slide"
-              ref={(el) => (posterRefs.current[index] = el)}
-              tabIndex="0"
-              aria-label={`Poster ${index + 1}`}
-            >
-              <div className="poster-slide-inner poster-wrapper">
-                {/* Poster background WITHOUT person */}
-                <img
-                  src={poster.posterImage}
-                  alt={`Poster ${index + 1}`}
-                  className="poster-image poster-img"
-                  loading={index === 0 ? "eager" : "lazy"}
-                  decoding="async"
-                  fetchPriority={index === 0 ? "high" : "low"}
-                />
-                
-                {/* LIVE vector person INSIDE the poster */}
-                <img
-                  ref={(el) => (characterRefs.current[index] = el)}
-                  src={poster.characterOutfit}
-                  alt="Character"
-                  className="poster-person"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-            </article>
+            <SwiperSlide key={poster.id} className="poster-swiper-slide">
+              <article
+                className="poster-slide"
+                ref={(el) => (posterRefs.current[index] = el)}
+                tabIndex="0"
+                aria-label={`Poster ${index + 1}`}
+              >
+                <div className="poster-slide-inner poster-wrapper">
+                  {/* Poster background WITHOUT person */}
+                  <img
+                    src={poster.posterImage}
+                    alt={`Poster ${index + 1}`}
+                    className="poster-image poster-img"
+                    loading={index === 0 ? "eager" : "lazy"}
+                    decoding="async"
+                    fetchPriority={index === 0 ? "high" : "low"}
+                  />
+                  
+                  {/* LIVE vector person INSIDE the poster */}
+                  <img
+                    ref={(el) => (characterRefs.current[index] = el)}
+                    src={poster.characterOutfit}
+                    alt="Character"
+                    className="poster-person"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+              </article>
+            </SwiperSlide>
           ))}
-        </div>
+        </Swiper>
       </div>
     </section>
   );

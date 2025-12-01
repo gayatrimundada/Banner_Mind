@@ -13,15 +13,15 @@ const Building = () => {
     if (sectionRef.current) {
       gsap.fromTo(
         sectionRef.current,
-        { opacity: 0, y: 50 },
+        { opacity: 0, y: 30 },
         {
           opacity: 1,
           y: 0,
-          duration: 1,
-          ease: 'power3.out',
+          duration: 0.4,
+          ease: 'power2.out',
           scrollTrigger: {
             trigger: sectionRef.current,
-            start: 'top 80%',
+            start: 'top 85%',
             toggleActions: 'play none none reverse'
           }
         }
@@ -32,16 +32,16 @@ const Building = () => {
       if (item) {
         gsap.fromTo(
           item,
-          { opacity: 0, x: -30 },
+          { opacity: 0, x: -20 },
           {
             opacity: 1,
             x: 0,
-            duration: 0.6,
-            delay: index * 0.15,
-            ease: 'power3.out',
+            duration: 0.3,
+            delay: index * 0.05,
+            ease: 'power2.out',
             scrollTrigger: {
               trigger: item,
-              start: 'top 85%',
+              start: 'top 90%',
               toggleActions: 'play none none reverse'
             }
           }

@@ -1,6 +1,12 @@
 import React, { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { Swiper, SwiperSlide } from 'swiper/react';
+import { Navigation, Pagination, Autoplay, EffectCoverflow } from 'swiper/modules';
+import 'swiper/css';
+import 'swiper/css/navigation';
+import 'swiper/css/pagination';
+import 'swiper/css/effect-coverflow';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import ContactForm from '../components/ContactForm';
@@ -13,16 +19,16 @@ const JoinUs = () => {
   const featuresRef = useRef([]);
   const sectionRef = useRef(null);
   const partnerStoriesSectionRef = useRef(null);
-  const partnerStoriesTrackRef = useRef(null);
-  const partnerCardRefs = useRef([]);
 
   useEffect(() => {
+    const features = featuresRef.current;
+    const hero = heroRef.current;
     const scrollTriggers = [];
     const gsapTweens = [];
 
     // Hero 3D element animation
-    if (heroRef.current) {
-      const hero3D = heroRef.current.querySelector('.hero-3d-shape');
+    if (hero) {
+      const hero3D = hero.querySelector('.hero-3d-shape');
       if (hero3D) {
         const tween = gsap.to(hero3D, {
           rotationY: 360,
@@ -35,26 +41,26 @@ const JoinUs = () => {
       }
     }
 
-    // Feature cards 3D tilt on scroll
-    featuresRef.current.forEach((card, index) => {
+    // Feature cards 3D tilt on scroll - faster animation for mobile
+    features.forEach((card, index) => {
       if (card) {
         const tween = gsap.fromTo(
           card,
           {
             opacity: 0,
-            y: 50,
-            scale: 0.9
+            y: 30,
+            scale: 0.95
           },
           {
             opacity: 1,
             y: 0,
             scale: 1,
-            duration: 0.8,
-            delay: index * 0.1,
-            ease: 'power3.out',
+            duration: 0.4,
+            delay: index * 0.05,
+            ease: 'power2.out',
             scrollTrigger: {
               trigger: card,
-              start: 'top 85%',
+              start: 'top 90%',
               toggleActions: 'play none none reverse'
             }
           }
@@ -68,103 +74,8 @@ const JoinUs = () => {
       }
     });
 
-    // Horizontal Scroll Carousel for Partner Success Stories
-    if (partnerStoriesSectionRef.current && partnerStoriesTrackRef.current) {
-      const section = partnerStoriesSectionRef.current;
-      const track = partnerStoriesTrackRef.current;
-      const cards = partnerCardRefs.current.filter(Boolean);
-      const totalCards = cards.length;
-      
-      if (totalCards > 0) {
-        // Calculate total width to scroll (using percentage for reliability)
-        const calculateWidth = () => {
-          const cardWidth = cards[0].offsetWidth || 380;
-          const gap = 32; // 2rem gap
-          return (totalCards - 1) * (cardWidth + gap);
-        };
-        
-        let totalWidth = calculateWidth();
-        
-        // Set initial states
-        cards.forEach((card, index) => {
-          if (card) {
-            gsap.set(card, {
-              opacity: index === 0 ? 1 : 0.8,
-              scale: index === 0 ? 1 : 0.95
-            });
-          }
-        });
-
-        // Create horizontal scroll animation
-        const horizontalScroll = gsap.to(track, {
-          x: -totalWidth,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: section,
-            start: 'top top',
-            end: () => `+=${totalCards * window.innerHeight * 0.8}`,
-            pin: true,
-            pinSpacing: true,
-            scrub: 1,
-            anticipatePin: 1,
-            invalidateOnRefresh: true,
-            markers: false,
-            onUpdate: (self) => {
-              // Calculate which card is currently active
-              const progressPerCard = 1 / totalCards;
-              const newCardIndex = Math.min(
-                Math.floor(self.progress / progressPerCard),
-                totalCards - 1
-              );
-              const clampedIndex = Math.max(0, newCardIndex);
-              
-              // Fade in current card
-              if (cards[clampedIndex]) {
-                gsap.to(cards[clampedIndex], {
-                  opacity: 1,
-                  scale: 1,
-                  duration: 0.5,
-                  ease: 'power2.out'
-                });
-              }
-              
-              // Fade out other cards slightly
-              cards.forEach((card, idx) => {
-                if (card && idx !== clampedIndex) {
-                  gsap.to(card, {
-                    opacity: 0.8,
-                    scale: 0.95,
-                    duration: 0.3
-                  });
-                }
-              });
-            },
-            onLeave: () => {
-              // Reset section height after unpinning
-              if (section && section.parentNode) {
-                setTimeout(() => {
-                  if (section && section.parentNode) {
-                    section.style.height = 'auto';
-                    section.style.minHeight = 'auto';
-                  }
-                  ScrollTrigger.refresh();
-                }, 200);
-              }
-            },
-            onLeaveBack: () => {
-              if (section && section.parentNode) {
-                section.style.height = 'auto';
-              }
-            }
-          }
-        });
-
-        if (horizontalScroll.scrollTrigger) {
-          scrollTriggers.push(horizontalScroll.scrollTrigger);
-        }
-        gsapTweens.push(horizontalScroll);
-      }
-    }
+    // Swiper is now handling the Partner Success Stories carousel
+    // No GSAP animation needed for this section anymore
 
     return () => {
       // Immediately kill all ScrollTriggers to prevent DOM conflicts
@@ -203,14 +114,14 @@ const JoinUs = () => {
 
       // Additional cleanup: kill any remaining tweens on elements
       try {
-        featuresRef.current.forEach(card => {
+        features.forEach(card => {
           if (card) {
             gsap.killTweensOf(card);
           }
         });
 
-        if (heroRef.current) {
-          const hero3D = heroRef.current.querySelector('.hero-3d-shape');
+        if (hero) {
+          const hero3D = hero.querySelector('.hero-3d-shape');
           if (hero3D) {
             gsap.killTweensOf(hero3D);
           }
@@ -353,22 +264,53 @@ const JoinUs = () => {
             Everything you need to create professional posters - completely free for organizations
           </p>
           
-          <div className="features-grid">
-            {whyJoinFeatures.map((feature, index) => (
-              <div
-                key={index}
-                ref={(el) => (featuresRef.current[index] = el)}
-                className={`feature-card-3d ${feature.color}`}
-                data-poster-id={`feature-${index + 1}`}
-                data-anchor-x="0.5"
-                data-anchor-y="0.5"
-              >
-                <div className="feature-icon-3d">{feature.icon}</div>
-                <h3>{feature.title}</h3>
-                <p>{feature.description}</p>
-                <div className="card-glow"></div>
-              </div>
-            ))}
+          <div className="why-join-swiper-wrapper">
+            <Swiper
+              modules={[Navigation, Pagination, Autoplay]}
+              grabCursor={true}
+              centeredSlides={true}
+              slidesPerView={1}
+              breakpoints={{
+                640: {
+                  slidesPerView: 2,
+                  spaceBetween: 20,
+                },
+                1024: {
+                  slidesPerView: 3,
+                  spaceBetween: 30,
+                },
+              }}
+              speed={800}
+              navigation={true}
+              pagination={{ 
+                clickable: true,
+                dynamicBullets: true 
+              }}
+              autoplay={{
+                delay: 2000,
+                disableOnInteraction: false,
+              }}
+              loop={true}
+              spaceBetween={20}
+              className="why-join-swiper"
+            >
+              {whyJoinFeatures.map((feature, index) => (
+                <SwiperSlide key={index}>
+                  <div
+                    ref={(el) => (featuresRef.current[index] = el)}
+                    className={`feature-card-3d ${feature.color}`}
+                    data-poster-id={`feature-${index + 1}`}
+                    data-anchor-x="0.5"
+                    data-anchor-y="0.5"
+                  >
+                    <div className="feature-icon-3d">{feature.icon}</div>
+                    <h3>{feature.title}</h3>
+                    <p>{feature.description}</p>
+                    <div className="card-glow"></div>
+                  </div>
+                </SwiperSlide>
+              ))}
+            </Swiper>
           </div>
         </div>
       </section>
@@ -401,7 +343,7 @@ const JoinUs = () => {
         </div>
       </section>
 
-      {/* Company Examples Section - Horizontal Scroll Carousel */}
+      {/* Company Examples Section - Swiper Carousel */}
       <section id="examples" className="company-examples-section" ref={partnerStoriesSectionRef}>
         <div className="join-us-container">
           <h2 className="section-title">
@@ -413,7 +355,33 @@ const JoinUs = () => {
         </div>
         
         <div className="partner-stories-carousel-wrapper">
-          <div className="partner-stories-track" ref={partnerStoriesTrackRef}>
+          <Swiper
+            modules={[Navigation, Pagination, Autoplay, EffectCoverflow]}
+            effect="coverflow"
+            grabCursor={true}
+            centeredSlides={true}
+            slidesPerView="auto"
+            speed={600}
+            coverflowEffect={{
+              rotate: 50,
+              stretch: 0,
+              depth: 100,
+              modifier: 1,
+              slideShadows: true,
+            }}
+            navigation={true}
+            pagination={{ 
+              clickable: true,
+              dynamicBullets: true 
+            }}
+            autoplay={{
+              delay: 1500,
+              disableOnInteraction: false,
+            }}
+            loop={true}
+            spaceBetween={32}
+            className="partner-stories-swiper"
+          >
             {[
               {
                 title: 'University Event Campaign',
@@ -452,18 +420,16 @@ const JoinUs = () => {
                 icon: '🎉'
               }
             ].map((example, index) => (
-              <div
-                key={index}
-                ref={(el) => (partnerCardRefs.current[index] = el)}
-                className="partner-story-card"
-              >
-                <div className="example-icon">{example.icon}</div>
-                <span className="example-category">{example.category}</span>
-                <h3>{example.title}</h3>
-                <p>{example.description}</p>
-              </div>
+              <SwiperSlide key={index} className="partner-story-slide">
+                <div className="partner-story-card">
+                  <div className="example-icon">{example.icon}</div>
+                  <span className="example-category">{example.category}</span>
+                  <h3>{example.title}</h3>
+                  <p>{example.description}</p>
+                </div>
+              </SwiperSlide>
             ))}
-          </div>
+          </Swiper>
         </div>
       </section>
 

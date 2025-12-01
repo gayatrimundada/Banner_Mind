@@ -19,12 +19,13 @@ const ContactForm = () => {
   const sectionRef = useRef(null);
 
   useEffect(() => {
+    const section = sectionRef.current;
     let scrollTriggerInstance = null;
     
     // Animate form on scroll
-    if (sectionRef.current) {
+    if (section) {
       const tween = gsap.fromTo(
-        sectionRef.current,
+        section,
         {
           opacity: 0,
           y: 50
@@ -32,10 +33,10 @@ const ContactForm = () => {
         {
           opacity: 1,
           y: 0,
-          duration: 1,
-          ease: 'power3.out',
+          duration: 0.5,
+          ease: 'power2.out',
           scrollTrigger: {
-            trigger: sectionRef.current,
+            trigger: section,
             start: 'top 80%',
             toggleActions: 'play none none reverse'
           }
@@ -54,8 +55,8 @@ const ContactForm = () => {
         if (scrollTriggerInstance && typeof scrollTriggerInstance.kill === 'function') {
           scrollTriggerInstance.kill();
         }
-        if (sectionRef.current) {
-          gsap.killTweensOf(sectionRef.current);
+        if (section) {
+          gsap.killTweensOf(section);
         }
       } catch (e) {
         // Ignore cleanup errors
